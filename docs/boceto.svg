@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 560" font-family="Segoe UI, Arial, sans-serif">
+  <!-- Fondo -->
+  <rect width="820" height="560" fill="#ffffff"/>
+  <text x="20" y="32" font-size="20" font-weight="bold" fill="#222">Boceto del componente VisorImagen</text>
+  <text x="20" y="54" font-size="13" fill="#666">BorderPane (raiz) · 500 × 400 px aprox.</text>
+
+  <!-- Marco del componente -->
+  <rect x="40" y="75" width="520" height="440" rx="10" fill="#f4f4f4" stroke="#999" stroke-width="2"/>
+
+  <!-- TOP: etiqueta del nombre -->
+  <rect x="55" y="88" width="490" height="30" rx="4" fill="#fff" stroke="#bbb" stroke-dasharray="5 3"/>
+  <text x="65" y="108" font-size="14" fill="#333">foto_playa.jpg  (1920 × 1080 px)</text>
+
+  <!-- CENTER: contenedor con scroll -->
+  <rect x="55" y="128" width="490" height="310" fill="#e8e8e8" stroke="#777" stroke-width="1.5"/>
+  <rect x="528" y="128" width="17" height="310" fill="#d0d0d0"/>
+  <rect x="531" y="160" width="11" height="90" rx="5" fill="#999"/>
+  <rect x="55" y="421" width="473" height="17" fill="#d0d0d0"/>
+  <rect x="120" y="424" width="140" height="11" rx="5" fill="#999"/>
+  <!-- Imagen -->
+  <rect x="140" y="175" width="300" height="200" fill="#bcd7f0" stroke="#3a7bd5" stroke-width="2"/>
+  <polyline points="150,365 230,270 290,330 340,290 430,365" fill="#8fbf6a" stroke="#4d7f2c" stroke-width="2"/>
+  <circle cx="390" cy="220" r="22" fill="#f6d04d"/>
+  <line x1="140" y1="175" x2="440" y2="375" stroke="#3a7bd5" stroke-opacity="0.25"/>
+  <line x1="440" y1="175" x2="140" y2="375" stroke="#3a7bd5" stroke-opacity="0.25"/>
+
+  <!-- BOTTOM: barra de controles -->
+  <rect x="55" y="450" width="490" height="52" rx="4" fill="#fff" stroke="#bbb" stroke-dasharray="5 3"/>
+  <rect x="65" y="461" width="125" height="30" rx="5" fill="#3a7bd5"/>
+  <text x="80" y="481" font-size="14" fill="#fff">Cargar imagen…</text>
+  <text x="200" y="481" font-size="14" fill="#333">Tamaño:</text>
+  <line x1="260" y1="476" x2="470" y2="476" stroke="#888" stroke-width="4" stroke-linecap="round"/>
+  <line x1="260" y1="476" x2="330" y2="476" stroke="#3a7bd5" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="330" cy="476" r="9" fill="#fff" stroke="#3a7bd5" stroke-width="2"/>
+  <text x="480" y="481" font-size="14" font-weight="bold" fill="#333">100 %</text>
+
+  <!-- Anotaciones -->
+  <g font-size="13" fill="#c0392b">
+    <line x1="545" y1="103" x2="600" y2="103" stroke="#c0392b"/>
+    <text x="605" y="100">① lblNombre (Label)</text>
+    <text x="605" y="116" fill="#777">nombre y tamaño original</text>
+
+    <line x1="545" y1="200" x2="600" y2="200" stroke="#c0392b"/>
+    <text x="605" y="197">② contenedor (ScrollPane)</text>
+    <text x="605" y="213" fill="#777">+ StackPane que centra</text>
+    <text x="605" y="229" fill="#777">y barras si no cabe</text>
+
+    <line x1="440" y1="300" x2="600" y2="300" stroke="#c0392b"/>
+    <text x="605" y="297">③ imgVista (ImageView)</text>
+    <text x="605" y="313" fill="#777">preserveRatio = true</text>
+    <text x="605" y="329" fill="#777">fitWidth = ancho × escala</text>
+
+    <line x1="128" y1="491" x2="128" y2="535" stroke="#c0392b"/>
+    <text x="70" y="550">④ btnCargar (Button) → FileChooser</text>
+
+    <line x1="365" y1="485" x2="365" y2="535" stroke="#c0392b"/>
+    <text x="335" y="550">⑤ sldTamano (Slider 10–300 %)</text>
+
+    <line x1="545" y1="476" x2="600" y2="476" stroke="#c0392b"/>
+    <text x="605" y="473">⑥ lblPorcentaje (Label)</text>
+    <text x="605" y="489" fill="#777">muestra la escala actual</text>
+  </g>
+</svg>

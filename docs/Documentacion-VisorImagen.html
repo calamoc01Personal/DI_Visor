@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Documentación - Componente VisorImagen</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; max-width: 860px; margin: 30px auto; color: #222; line-height: 1.5; padding: 0 20px; }
+  h1 { border-bottom: 3px solid #3a7bd5; padding-bottom: 6px; }
+  h2 { color: #3a7bd5; margin-top: 34px; border-bottom: 1px solid #ddd; }
+  code, pre { font-family: Consolas, monospace; background: #f4f4f4; }
+  code { padding: 1px 4px; border-radius: 3px; }
+  pre { padding: 10px 14px; border-left: 4px solid #3a7bd5; overflow-x: auto; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #eef3fb; }
+  img { max-width: 100%; border: 1px solid #ccc; }
+  .fila { display: flex; gap: 12px; } .fila figure { flex: 1; margin: 0; }
+  figcaption { font-size: 13px; color: #666; text-align: center; }
+  .portada { color: #555; }
+  h2 { page-break-after: avoid; } figure, table, pre { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Componente personalizado VisorImagen</h1>
+<p class="portada"><b>Alumna:</b> Celia · <b>Centro:</b> IES Doñoso · <b>Paquete:</b> <code>IESDONOSO.VisorImagen.Celia</code><br>
+<b>Tecnologías:</b> Java 21+, JavaFX 21 (FXML), Scene Builder, IntelliJ IDEA, Maven</p>
+
+<h2>1. Enunciado</h2>
+<p>Crear un componente personalizado para aumentar o reducir el tamaño de un <code>ImageView</code> mediante un
+<code>Slider</code>. El componente debe tener un contenedor para la imagen, un slider para modificar el tamaño y un
+botón para cargar la imagen desde el disco. Pasos: boceto, implementación documentada con Javadoc,
+empaquetado en <code>.jar</code> y aplicación de prueba.</p>
+
+<h2>2. Boceto (sketch)</h2>
+<p>El componente es un <code>BorderPane</code> dividido en tres zonas: arriba el nombre del fichero, en el centro el
+contenedor de la imagen y abajo la barra de controles.</p>
+<img src="boceto.svg" alt="Boceto del componente">
+<table>
+  <tr><th>Nº</th><th>fx:id</th><th>Tipo</th><th>Función</th></tr>
+  <tr><td>①</td><td><code>lblNombre</code></td><td>Label</td><td>Nombre del fichero y tamaño original en píxeles.</td></tr>
+  <tr><td>②</td><td><code>contenedor</code> + <code>panelImagen</code></td><td>ScrollPane + StackPane</td><td>Contenedor de la imagen. Centra la imagen si es pequeña y muestra barras de desplazamiento si es grande.</td></tr>
+  <tr><td>③</td><td><code>imgVista</code></td><td>ImageView</td><td>Dibuja la imagen conservando la proporción (<code>preserveRatio</code>).</td></tr>
+  <tr><td>④</td><td><code>btnCargar</code></td><td>Button</td><td>Abre un <code>FileChooser</code> para elegir una imagen (PNG, JPG, GIF, BMP).</td></tr>
+  <tr><td>⑤</td><td><code>sldTamano</code></td><td>Slider</td><td>Escala de 10 % a 300 % (100 % = tamaño original).</td></tr>
+  <tr><td>⑥</td><td><code>lblPorcentaje</code></td><td>Label</td><td>Muestra la escala actual.</td></tr>
+</table>
+
+<h2>3. Arquitectura: MVC con un único controlador</h2>
+<table>
+  <tr><th>Capa</th><th>Fichero</th><th>Responsabilidad</th></tr>
+  <tr><td>Modelo</td><td><code>VisorImagenModelo.java</code></td><td>Datos: imagen, escala (limitada a [10, 300]) y nombre del fichero, como propiedades JavaFX. Carga y valida el fichero.</td></tr>
+  <tr><td>Vista</td><td><code>VisorImagen.fxml</code></td><td><b>Único FXML.</b> Interfaz del componente, editable con Scene Builder.</td></tr>
+  <tr><td>Controlador</td><td><code>VisorImagenController.java</code></td><td><b>Único controlador.</b> Enlaza (<i>bindings</i>) vista y modelo y gestiona el botón de carga.</td></tr>
+  <tr><td>Arranque</td><td><code>App.java</code></td><td>Clase principal (la de la plantilla de IntelliJ). Carga <code>VisorImagen.fxml</code> y muestra la ventana.</td></tr>
+</table>
+
+<h2>4. Implementación</h2>
+<h3>4.1 Cálculo del tamaño</h3>
+<p>El <code>ImageView</code> tiene <code>preserveRatio = true</code>, por lo que basta con fijar su ancho; el alto se calcula solo.
+El ancho se enlaza con el modelo:</p>
+<pre>imgVista.fitWidthProperty().bind(Bindings.createDoubleBinding(
+        modelo::getAnchoMostrado, modelo.imagenProperty(), modelo.escalaProperty()));
+
+// en el modelo:
+anchoMostrado = anchoOriginal × escala / 100</pre>
+
+<h3>4.2 Enlaces vista ↔ modelo</h3>
+<table>
+  <tr><th>Nodo de la vista</th><th>Propiedad del modelo</th><th>Tipo de enlace</th></tr>
+  <tr><td><code>sldTamano.value</code></td><td><code>escala</code></td><td>Bidireccional</td></tr>
+  <tr><td><code>sldTamano.disable</code></td><td><code>imagen == null</code></td><td>Unidireccional</td></tr>
+  <tr><td><code>lblPorcentaje.text</code></td><td><code>escala</code> con formato <code>"%.0f %%"</code></td><td>Unidireccional</td></tr>
+  <tr><td><code>imgVista.image</code></td><td><code>imagen</code></td><td>Unidireccional</td></tr>
+  <tr><td><code>imgVista.fitWidth</code></td><td><code>imagen</code> + <code>escala</code></td><td>Calculado</td></tr>
+  <tr><td><code>lblNombre.text</code></td><td><code>nombreArchivo</code> + <code>imagen</code></td><td>Calculado</td></tr>
+  <tr><td><code>lblSinImagen.visible</code></td><td><code>imagen == null</code></td><td>Unidireccional</td></tr>
+</table>
+
+<h3>4.3 API pública del componente</h3>
+<table>
+  <tr><th>Clase</th><th>Método</th><th>Descripción</th></tr>
+  <tr><td rowspan="3">VisorImagenController</td><td><code>VisorImagenModelo getModelo()</code></td><td>Acceso al modelo.</td></tr>
+  <tr><td><code>boolean cargarImagen(File)</code></td><td>Carga una imagen sin diálogo; muestra alerta si falla.</td></tr>
+  <tr><td><code>BorderPane getRaiz()</code></td><td>Nodo raíz del componente.</td></tr>
+  <tr><td rowspan="6">VisorImagenModelo</td><td><code>void cargarImagen(File)</code></td><td>Carga y valida el fichero; lanza <code>IllegalArgumentException</code> si no es una imagen.</td></tr>
+  <tr><td><code>get/setEscala(double)</code>, <code>escalaProperty()</code></td><td>Escala en %, siempre en [10, 300].</td></tr>
+  <tr><td><code>get/setImagen(Image)</code>, <code>imagenProperty()</code></td><td>Imagen mostrada.</td></tr>
+  <tr><td><code>getNombreArchivo()</code>, <code>nombreArchivoProperty()</code></td><td>Nombre del fichero (solo lectura).</td></tr>
+  <tr><td><code>double getAnchoMostrado()</code></td><td>Ancho con el que se dibuja la imagen.</td></tr>
+  <tr><td><code>static double limitar(double)</code></td><td>Ajusta un valor al rango permitido.</td></tr>
+</table>
+
+<h3>4.4 Documentación Javadoc</h3>
+<p>Todas las clases, constructores, atributos y métodos están comentados con el estándar Javadoc
+(<code>@param</code>, <code>@return</code>, <code>@throws</code>, <code>@see</code>, <code>@author</code>, <code>@version</code>).
+La documentación HTML generada se entrega junto a este documento (carpeta <code>javadoc</code>, fichero <code>index.html</code>). Para regenerarla:</p>
+<pre>mvn javadoc:javadoc</pre>
+<p>En IntelliJ también: <i>Tools → Generate JavaDoc…</i></p>
+
+<h2>5. Empaquetado en .jar</h2>
+<p>El <code>pom.xml</code> usa <code>maven-jar-plugin</code>. Desde IntelliJ: panel <i>Maven → Lifecycle → package</i>, o en terminal:</p>
+<pre>mvn clean package</pre>
+<p>Se genera el fichero <code>visor-imagen-1.0.jar</code>.</p>
+<p>Contenido del jar: <code>module-info.class</code>, las tres clases, <code>VisorImagen.fxml</code> y
+el <code>MANIFEST.MF</code> con <code>Main-Class</code>. El módulo exporta y abre el paquete
+<code>IESDONOSO.VisorImagen.Celia</code>, de modo que otro proyecto puede añadir el jar como dependencia y cargar el FXML:</p>
+<pre>FXMLLoader loader = new FXMLLoader(VisorImagenController.class.getResource("VisorImagen.fxml"));
+Parent visor = loader.load();
+VisorImagenController ctrl = loader.getController();
+ctrl.getModelo().setEscala(50);</pre>
+<p>En Scene Builder, el jar se puede importar desde <i>Library → JAR/FXML Manager → Add Library/FXML from file system</i>,
+y <code>VisorImagen.fxml</code> se puede incluir en otra vista con <i>File → Include → FXML…</i>.</p>
+
+<h2>6. Aplicación de prueba</h2>
+<p><code>App.java</code> carga directamente el único FXML, <code>VisorImagen.fxml</code>, con <code>FXMLLoader</code>.
+Para demostrar que el componente se controla desde fuera, App obtiene su controlador con <code>loader.getController()</code>
+y pone el nombre del fichero cargado en el título de la ventana.</p>
+<p>Ejecución: en IntelliJ, <i>Maven → Plugins → javafx → javafx:run</i>, o <code>mvn javafx:run</code>.</p>
+<div class="fila">
+  <figure><img src="captura_vacio.png" alt=""><figcaption>Estado inicial (sin imagen, slider desactivado)</figcaption></figure>
+  <figure><img src="captura_100.png" alt=""><figcaption>Imagen cargada al 100 %</figcaption></figure>
+</div>
+<div class="fila" style="margin-top:12px">
+  <figure><img src="captura_40.png" alt=""><figcaption>Reducida al 40 % (centrada)</figcaption></figure>
+  <figure><img src="captura_250.png" alt=""><figcaption>Ampliada al 250 % (con barras)</figcaption></figure>
+</div>
+
+<h2>7. Pruebas realizadas</h2>
+<table>
+  <tr><th>Prueba</th><th>Resultado esperado</th><th>Resultado</th></tr>
+  <tr><td>Abrir la app sin imagen</td><td>Mensaje de ayuda, slider desactivado, 100 %</td><td>OK</td></tr>
+  <tr><td>Cargar PNG de 400 × 260</td><td>Se muestra el nombre y el tamaño, imagen al 100 %</td><td>OK</td></tr>
+  <tr><td>Escala 40 %</td><td>Imagen de 160 px de ancho, centrada</td><td>OK</td></tr>
+  <tr><td>Escala 250 %</td><td>Imagen de 1000 px, aparecen barras de desplazamiento</td><td>OK</td></tr>
+  <tr><td><code>setEscala(999)</code></td><td>Se limita a 300 % (ancho 1200 px)</td><td>OK</td></tr>
+  <tr><td>Fichero que no es imagen</td><td>Alerta de error, la imagen anterior se mantiene</td><td>OK (validado con <code>Image.isError()</code>)</td></tr>
+</table>
+
+</body>
+</html>

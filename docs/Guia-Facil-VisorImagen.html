@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Guía fácil - Visor de imágenes explicado paso a paso</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; max-width: 860px; margin: 30px auto; color: #222; line-height: 1.6; padding: 0 20px; }
+  h1 { border-bottom: 3px solid #e67e22; padding-bottom: 6px; }
+  h2 { color: #e67e22; margin-top: 34px; border-bottom: 1px solid #ddd; page-break-after: avoid; }
+  h3 { margin-bottom: 4px; page-break-after: avoid; }
+  code, pre { font-family: Consolas, monospace; background: #f4f4f4; }
+  code { padding: 1px 4px; border-radius: 3px; }
+  pre { padding: 10px 14px; border-left: 4px solid #e67e22; font-size: 13px; page-break-inside: avoid; white-space: pre-wrap; }
+  .caja { background: #fff8ee; border: 1px solid #f3c98b; border-radius: 8px; padding: 10px 16px; margin: 12px 0; page-break-inside: avoid; }
+  .metodo { border: 1px solid #ddd; border-radius: 8px; padding: 6px 16px 10px; margin: 12px 0; page-break-inside: avoid; }
+  .metodo h3 { font-family: Consolas, monospace; font-size: 15px; color: #2c3e50; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; page-break-inside: avoid; }
+  th, td { border: 1px solid #ccc; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #fdf0e1; }
+  img { max-width: 100%; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+
+<h1>El Visor de Imágenes explicado para que lo entienda cualquiera</h1>
+<p>Esta guía explica <b>sin tecnicismos</b> qué hace cada parte del programa, cada clase y cada método.
+Si nunca has programado en JavaFX, empieza por aquí.</p>
+
+<h2>1. ¿Qué hace el programa?</h2>
+<p>Es una ventana con <b>tres cosas</b>:</p>
+<ol>
+  <li>Un <b>botón</b> «Cargar imagen…»: lo pulsas, eliges una foto de tu ordenador y aparece en la ventana.</li>
+  <li>Un <b>recuadro</b> donde se ve la foto. Si la foto es más grande que el recuadro, aparecen barras para moverte por ella.</li>
+  <li>Una <b>barra deslizante</b> (slider): si la mueves a la derecha la foto crece, a la izquierda se encoge.
+      Al lado pone el porcentaje: 100 % es su tamaño real, 50 % la mitad, 200 % el doble.</li>
+</ol>
+<img src="captura_100.png" alt="Captura del programa" style="max-width:480px">
+
+<h2>2. Palabras que necesitas saber</h2>
+<table>
+  <tr><th>Palabra</th><th>Qué significa, en cristiano</th></tr>
+  <tr><td><b>JavaFX</b></td><td>La librería de Java para hacer ventanas con botones, imágenes, etc.</td></tr>
+  <tr><td><b>FXML</b></td><td>Un fichero tipo «plano» que dice qué hay en la ventana y dónde (como el HTML de una web). Se dibuja con <b>Scene Builder</b> arrastrando piezas.</td></tr>
+  <tr><td><b>Componente</b></td><td>Una pieza reutilizable, como un Lego. Nuestro visor es una pieza que se puede meter en cualquier otro programa.</td></tr>
+  <tr><td><b>Nodo</b></td><td>Cada cosa que se ve en la ventana: un botón, una etiqueta, una imagen…</td></tr>
+  <tr><td><b>Propiedad</b></td><td>Una variable «chivata»: cuando cambia, avisa a quien esté pendiente de ella.</td></tr>
+  <tr><td><b>Binding (enlace)</b></td><td>Pegar dos propiedades con pegamento: si una cambia, la otra cambia sola. Así no hay que actualizar la pantalla a mano.</td></tr>
+  <tr><td><b>.jar</b></td><td>Un «zip» con el programa ya compilado, listo para usar o para meter en otro proyecto.</td></tr>
+  <tr><td><b>Javadoc</b></td><td>Los comentarios <code>/** ... */</code> del código, que se convierten en una web de documentación.</td></tr>
+</table>
+
+<h2>3. ¿Qué es eso de MVC?</h2>
+<p>Es una forma de ordenar el código en <b>tres cajones</b>, como en un restaurante:</p>
+<table>
+  <tr><th>Cajón</th><th>En el restaurante</th><th>En nuestro programa</th></tr>
+  <tr><td><b>M</b>odelo</td><td>La cocina y la despensa: donde están los ingredientes.</td><td><code>VisorImagenModelo.java</code>: guarda la foto y el porcentaje.</td></tr>
+  <tr><td><b>V</b>ista</td><td>El comedor: lo que ve el cliente.</td><td><code>VisorImagen.fxml</code> (el único FXML): cómo se ve la ventana.</td></tr>
+  <tr><td><b>C</b>ontrolador</td><td>El camarero: lleva lo que pide el cliente a la cocina y trae el plato.</td><td><code>VisorImagenController.java</code>: el <b>único</b> controlador. Conecta la ventana con los datos.</td></tr>
+</table>
+<div class="caja">💡 <b>¿Por qué separarlo?</b> Si mañana cambias el diseño de la ventana, no tocas la cocina. Y si cambias la cocina, el cliente ni se entera.</div>
+
+<h2>4. Los ficheros del programa</h2>
+<table>
+  <tr><th>Fichero</th><th>Para qué sirve</th></tr>
+  <tr><td><code>App.java</code></td><td>Arranca el programa.</td></tr>
+  <tr><td><code>VisorImagenController.java</code></td><td>El camarero (controlador).</td></tr>
+  <tr><td><code>VisorImagenModelo.java</code></td><td>La cocina (modelo).</td></tr>
+  <tr><td><code>VisorImagen.fxml</code></td><td>El <b>único</b> FXML: el dibujo de la ventana (recuadro + botón + slider).</td></tr>
+  <tr><td><code>module-info.java</code></td><td>El «DNI» del módulo: qué necesita y qué deja usar.</td></tr>
+  <tr><td><code>pom.xml</code></td><td>La «lista de la compra» de Maven: qué librerías usar y cómo crear el .jar.</td></tr>
+</table>
+
+<h2>5. ¿Qué pasa cuando abro el programa? (paso a paso)</h2>
+<ol>
+  <li>Java ejecuta <code>App.main()</code>, que llama a <code>launch()</code>: «JavaFX, arranca».</li>
+  <li>JavaFX llama a <code>App.start()</code>.</li>
+  <li><code>start()</code> lee el plano <code>VisorImagen.fxml</code>.</li>
+  <li>Al leerlo, JavaFX ve <code>fx:controller="…VisorImagenController"</code> y crea el camarero.</li>
+  <li>El camarero crea su cocina (<code>new VisorImagenModelo()</code>).</li>
+  <li>JavaFX rellena los atributos <code>@FXML</code> del controlador con los botones, etiquetas, etc. del FXML
+      (los busca por su <code>fx:id</code>).</li>
+  <li>JavaFX llama a <code>initialize()</code>: el camarero pega con pegamento (bindings) cada pieza de la ventana con su dato.</li>
+  <li>Se muestra la ventana.</li>
+</ol>
+
+<h2>6. ¿Qué pasa cuando pulso «Cargar imagen…»?</h2>
+<ol>
+  <li>El FXML dice <code>onAction="#cargarImagen"</code>, así que se ejecuta <code>cargarImagen()</code> del controlador.</li>
+  <li>Se abre la ventanita de Windows para elegir fichero (<code>FileChooser</code>), filtrando solo imágenes.</li>
+  <li>Si eliges una, el controlador le dice al modelo: «carga esta» (<code>modelo.cargarImagen(fichero)</code>).</li>
+  <li>El modelo lee el fichero. Si no es una imagen, «grita» (lanza una excepción) y el controlador enseña un aviso de error.</li>
+  <li>Si todo va bien, el modelo guarda la imagen y pone la escala a 100 %.</li>
+  <li><b>Magia de los bindings:</b> como el <code>ImageView</code> está pegado a la imagen del modelo, la foto aparece sola.
+      Igual el nombre de arriba y el slider, que se activa.</li>
+</ol>
+
+<h2>7. ¿Qué pasa cuando muevo el slider?</h2>
+<ol>
+  <li>El slider está pegado <b>en los dos sentidos</b> a la escala del modelo: lo mueves → la escala cambia.</li>
+  <li>El ancho de la imagen está pegado a la fórmula <code>ancho original × escala ÷ 100</code>.<br>
+      Ejemplo: foto de 400 px al 50 % → 400 × 50 ÷ 100 = <b>200 px</b>.</li>
+  <li>Como la imagen tiene <code>preserveRatio = true</code> («mantén la forma»), el alto se ajusta solo y la foto no se deforma.</li>
+  <li>La etiqueta del porcentaje también está pegada a la escala, así que se actualiza sola.</li>
+</ol>
+
+<h2>8. Cada clase y cada método, uno a uno</h2>
+
+<h3 style="font-size:20px">8.1 <code>VisorImagenModelo</code> — la cocina</h3>
+<p>Guarda los datos. No sabe nada de botones ni ventanas.</p>
+<table>
+  <tr><th>Atributo</th><th>Qué guarda</th></tr>
+  <tr><td><code>ESCALA_MIN = 10</code></td><td>Lo más pequeña que puede ser la foto: 10 %.</td></tr>
+  <tr><td><code>ESCALA_MAX = 300</code></td><td>Lo más grande: 300 % (el triple).</td></tr>
+  <tr><td><code>ESCALA_INICIAL = 100</code></td><td>Tamaño real.</td></tr>
+  <tr><td><code>imagen</code></td><td>La foto. Vale <code>null</code> («nada») si aún no has cargado ninguna.</td></tr>
+  <tr><td><code>escala</code></td><td>El porcentaje actual.</td></tr>
+  <tr><td><code>nombreArchivo</code></td><td>El nombre del fichero, p. ej. <code>playa.jpg</code>. Desde fuera solo se puede leer.</td></tr>
+</table>
+
+<div class="metodo"><h3>VisorImagenModelo()  — constructor</h3>
+<p>Crea la cocina vacía. Además pone un «vigilante» en la escala: si alguien intenta poner 999 %, la corrige a 300 %.</p></div>
+
+<div class="metodo"><h3>cargarImagen(File fichero)</h3>
+<p>Recibe un fichero y comprueba que existe. Lo lee como imagen; si está roto o no es una imagen, lanza un error
+(<code>IllegalArgumentException</code>). Si está bien: guarda la imagen, guarda el nombre y pone la escala a 100 %.</p></div>
+
+<div class="metodo"><h3>getAnchoMostrado()</h3>
+<p>Hace la cuenta <code>ancho original × escala ÷ 100</code> y devuelve el resultado. Si no hay foto, devuelve 0.</p></div>
+
+<div class="metodo"><h3>hayImagen()</h3>
+<p>Responde sí o no: ¿hay ya una foto cargada?</p></div>
+
+<div class="metodo"><h3>limitar(double valor)</h3>
+<p>Mete un número «a la fuerza» entre 10 y 300. Si le das 5 devuelve 10; si le das 500 devuelve 300; si le das 80 devuelve 80.</p></div>
+
+<div class="metodo"><h3>getImagen() / setImagen(Image) / imagenProperty()</h3>
+<p><b>get</b> = «dame la foto». <b>set</b> = «pon esta foto» (si pones <code>null</code>, el visor se vacía).
+<b>Property</b> = «dame la variable chivata» para poder pegarla (binding) a algo de la ventana.</p></div>
+
+<div class="metodo"><h3>getEscala() / setEscala(double) / escalaProperty()</h3>
+<p>Lo mismo pero para el porcentaje. <code>setEscala</code> usa <code>limitar()</code>, así que nunca se sale del rango.</p></div>
+
+<div class="metodo"><h3>getNombreArchivo() / nombreArchivoProperty()</h3>
+<p>Dan el nombre del fichero. No hay <code>set</code> público: el nombre solo cambia al cargar una imagen.</p></div>
+
+<h3 style="font-size:20px">8.2 <code>VisorImagenController</code> — el camarero (único controlador)</h3>
+<p>Sus atributos con <code>@FXML</code> son las piezas de la ventana. JavaFX los rellena solo, buscando en el FXML el mismo <code>fx:id</code>.</p>
+<table>
+  <tr><th>Atributo</th><th>Qué pieza es</th></tr>
+  <tr><td><code>raiz</code></td><td>El marco de todo el componente (BorderPane: arriba, centro y abajo).</td></tr>
+  <tr><td><code>lblNombre</code></td><td>Texto de arriba con el nombre y tamaño de la foto.</td></tr>
+  <tr><td><code>contenedor</code></td><td>El recuadro con barras de desplazamiento (ScrollPane).</td></tr>
+  <tr><td><code>panelImagen</code></td><td>Una caja dentro del recuadro que centra la foto (StackPane).</td></tr>
+  <tr><td><code>imgVista</code></td><td>La pieza que dibuja la foto (ImageView).</td></tr>
+  <tr><td><code>lblSinImagen</code></td><td>El texto «Pulsa Cargar imagen…» que se ve al principio.</td></tr>
+  <tr><td><code>btnCargar</code></td><td>El botón «Cargar imagen…».</td></tr>
+  <tr><td><code>sldTamano</code></td><td>La barra deslizante.</td></tr>
+  <tr><td><code>lblPorcentaje</code></td><td>El texto «100 %».</td></tr>
+  <tr><td><code>modelo</code></td><td>Su cocina, con los datos.</td></tr>
+  <tr><td><code>ultimaCarpeta</code></td><td>Recuerda la última carpeta que abriste, para que la próxima vez empiece ahí.</td></tr>
+</table>
+
+<div class="metodo"><h3>initialize()</h3>
+<p>Se ejecuta solo, una vez, al crear la ventana. Es donde se pone todo el pegamento:</p>
+<ul>
+  <li>Slider ⇄ escala (en los dos sentidos). El slider va de 10 a 300 y está apagado si no hay foto.</li>
+  <li>Texto del porcentaje ← escala (con formato «75 %»).</li>
+  <li>ImageView ← foto del modelo, y su ancho ← la cuenta de <code>getAnchoMostrado()</code>.</li>
+  <li>La caja interior mide como mínimo lo mismo que el hueco visible: así una foto pequeña queda en el centro y una grande saca barras.</li>
+  <li>El aviso «Pulsa Cargar imagen…» solo se ve si no hay foto.</li>
+  <li>El texto de arriba ← «nombre (ancho × alto px)» o «Ninguna imagen cargada».</li>
+</ul></div>
+
+<div class="metodo"><h3>cargarImagen()  — sin parámetros, privado</h3>
+<p>Es lo que pasa al pulsar el botón: abre el selector de ficheros (solo imágenes), y si eliges una, llama al otro <code>cargarImagen(fichero)</code>.</p></div>
+
+<div class="metodo"><h3>cargarImagen(File fichero)  — público</h3>
+<p>Pide al modelo que cargue la foto. Si va bien, centra las barras y devuelve <code>true</code>.
+Si falla, enseña una ventanita de error y devuelve <code>false</code>. Sirve también para cargar fotos desde código, sin pulsar el botón.</p></div>
+
+<div class="metodo"><h3>getModelo()</h3>
+<p>Da acceso a la cocina desde fuera. Por ejemplo, otro programa puede hacer <code>getModelo().setEscala(50)</code> y la foto se pone a la mitad.</p></div>
+
+<div class="metodo"><h3>getRaiz()</h3>
+<p>Devuelve el marco del componente, por si otro programa quiere colocarlo en algún sitio.</p></div>
+
+<h3 style="font-size:20px">8.3 <code>App</code> — el que enciende las luces</h3>
+<div class="metodo"><h3>main(String[] args)</h3>
+<p>La puerta de entrada de cualquier programa Java. Solo llama a <code>launch()</code> para que JavaFX arranque.</p></div>
+<div class="metodo"><h3>start(Stage stage)</h3>
+<p>JavaFX lo llama dándole una ventana vacía (<code>stage</code>). Este método:</p>
+<ol>
+  <li>Lee <code>VisorImagen.fxml</code> (el único FXML) con un <code>FXMLLoader</code>.</li>
+  <li>Le pide al <code>FXMLLoader</code> el controlador que acaba de crear (<code>loader.getController()</code>).</li>
+  <li>Se queda escuchando el nombre del fichero para ponerlo en el título de la ventana.</li>
+  <li>Pone tamaño (640 × 520), tamaño mínimo y muestra la ventana.</li>
+</ol></div>
+
+<h3 style="font-size:20px">8.4 El fichero FXML (solo hay uno)</h3>
+<div class="metodo"><h3>VisorImagen.fxml</h3>
+<p>El dibujo del componente. Un <code>BorderPane</code> con: <b>arriba</b> la etiqueta del nombre; <b>centro</b> el ScrollPane → StackPane → ImageView + aviso;
+<b>abajo</b> una fila (HBox) con botón, «Tamaño:», slider y porcentaje. La línea <code>fx:controller</code> dice quién es su camarero. Como hay un solo FXML y un solo controlador, todo el programa sale de aquí.</p></div>
+
+<h3 style="font-size:20px">8.5 <code>module-info.java</code></h3>
+<p>Dice: «necesito <code>javafx.controls</code> y <code>javafx.fxml</code>» (<code>requires</code>), «dejo que otros usen mis clases» (<code>exports</code>)
+y «dejo que JavaFX y otros proyectos miren dentro, para leer los FXML» (<code>opens</code>).</p>
+
+<h2>9. Cómo usarlo en IntelliJ y Scene Builder</h2>
+<table>
+  <tr><th>Quiero…</th><th>Hago…</th></tr>
+  <tr><td>Abrir el proyecto</td><td>IntelliJ → <i>File → Open</i> → elegir la carpeta del proyecto.</td></tr>
+  <tr><td>Ejecutar el programa</td><td>Panel <i>Maven</i> (derecha) → <i>Plugins → javafx → javafx:run</i> (doble clic).</td></tr>
+  <tr><td>Editar la ventana</td><td>Clic derecho en <code>VisorImagen.fxml</code> → <i>Open in SceneBuilder</i>.</td></tr>
+  <tr><td>Crear el .jar</td><td>Panel <i>Maven → Lifecycle → package</i>. Se crea el fichero <code>visor-imagen-1.0.jar</code>.</td></tr>
+  <tr><td>Generar el Javadoc</td><td>Panel <i>Maven → Plugins → javadoc → javadoc:javadoc</i>, o <i>Tools → Generate JavaDoc…</i></td></tr>
+  <tr><td>Usar el componente en otro proyecto</td><td>Añadir el .jar como librería y cargar <code>VisorImagen.fxml</code> con <code>FXMLLoader</code>.</td></tr>
+</table>
+
+<h2>10. Resumen en una frase</h2>
+<div class="caja">El <b>botón</b> mete una foto en el <b>modelo</b>, el <b>slider</b> cambia el porcentaje del <b>modelo</b>, y el
+<b>controlador</b> ha pegado la ventana al modelo para que todo se actualice solo.</div>
+
+</body>
+</html>
